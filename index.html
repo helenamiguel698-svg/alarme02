@@ -1,0 +1,626 @@
+Este é um código HTML completo de um despertador com sirene visual (piscando vermelho/azul) e som dinâmico, com fundo animado.
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Despertador de Emergência | Sirene Visceral</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', 'Arial', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* === FUNDO ANIMADO (partículas em movimento + grid neon) === */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .grid-overlay {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: driftGrid 25s linear infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes driftGrid {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(40px, 40px); }
+        }
+
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(0, 255, 255, 0.5);
+            border-radius: 50%;
+            filter: blur(2px);
+            animation: floatParticle 8s infinite alternate ease-in-out;
+        }
+
+        @keyframes floatParticle {
+            0% { transform: translateY(0px) translateX(0px); opacity: 0.2; }
+            100% { transform: translateY(-40px) translateX(20px); opacity: 0.9; }
+        }
+
+        /* === CARD PRINCIPAL (vidro fosco c/ efeito de luz) === */
+        .glass-card {
+            position: relative;
+            z-index: 10;
+            background: rgba(10, 20, 30, 0.65);
+            backdrop-filter: blur(16px);
+            border-radius: 56px;
+            padding: 30px 28px 40px;
+            width: 100%;
+            max-width: 560px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(0, 255, 255, 0.2) inset, 0 0 20px rgba(0, 255, 255, 0.3);
+            transition: all 0.3s;
+            border: 1px solid rgba(0, 255, 255, 0.4);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #fff, #0ff, #f0f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 8px rgba(0, 255, 255, 0.6);
+            margin-bottom: 20px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .time-input-area {
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 100px;
+            padding: 15px 20px;
+            margin: 15px 0 20px;
+            display: flex;
+            justify-content: center;
+            border: 1px solid rgba(0, 255, 255, 0.7);
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        input[type="time"] {
+            background: #010d17;
+            border: none;
+            color: #0ff;
+            font-size: 2.8rem;
+            font-family: monospace;
+            font-weight: bold;
+            text-align: center;
+            padding: 8px 20px;
+            border-radius: 60px;
+            outline: none;
+            width: 220px;
+            letter-spacing: 4px;
+            transition: 0.2s;
+            border: 1px solid #0ff;
+            box-shadow: 0 0 8px cyan;
+        }
+
+        input[type="time"]:focus {
+            transform: scale(1.02);
+            box-shadow: 0 0 18px #0ff;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(145deg, #111c28, #07121c);
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            color: #b5ffff;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 5px 0 #001a1f;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(0, 255, 255, 0.5);
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #001a1f;
+        }
+
+        button:hover {
+            background: linear-gradient(145deg, #1c2f3f, #0b1a24);
+            color: white;
+            text-shadow: 0 0 4px cyan;
+            border-color: cyan;
+        }
+
+        #status {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 14px;
+            border-radius: 60px;
+            margin: 15px 0 10px;
+            font-weight: bold;
+            font-size: 1.15rem;
+            color: #bbf5ff;
+            backdrop-filter: blur(4px);
+            border-left: 6px solid cyan;
+            font-family: monospace;
+        }
+
+        /* === SIRENE PISCANTE (VERMELHO + AZUL) === */
+        .siren-flare {
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            margin: 20px 0 10px;
+            padding: 12px;
+            border-radius: 100px;
+            transition: all 0.1s ease;
+        }
+
+        .light-red, .light-blue {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #1a0000;
+            box-shadow: 0 0 8px rgba(255, 0, 0, 0.3);
+            transition: 0.07s linear;
+        }
+
+        .light-red {
+            background: #330000;
+        }
+        .light-blue {
+            background: #001133;
+        }
+
+        .siren-active .light-red {
+            animation: flashRed 0.2s infinite alternate;
+        }
+        .siren-active .light-blue {
+            animation: flashBlue 0.2s infinite alternate;
+        }
+
+        @keyframes flashRed {
+            0% { background: #440000; box-shadow: 0 0 5px red; }
+            100% { background: #ff3333; box-shadow: 0 0 35px #ff0000, 0 0 15px red; }
+        }
+        @keyframes flashBlue {
+            0% { background: #001c3d; box-shadow: 0 0 5px #0088ff; }
+            100% { background: #1e90ff; box-shadow: 0 0 40px #00aaff, 0 0 20px cyan; }
+        }
+
+        .siren-label {
+            font-weight: bold;
+            margin-top: 8px;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.8rem;
+            background: rgba(0,0,0,0.5);
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 40px;
+        }
+
+        /* efeito vibratorio no corpo quando sirene toca */
+        .vibrate-on {
+            animation: vibrateEmergency 0.08s infinite;
+        }
+
+        @keyframes vibrateEmergency {
+            0% { transform: translate(0px, 0px); }
+            25% { transform: translate(2px, -1px); }
+            50% { transform: translate(-2px, 1px); }
+            75% { transform: translate(1px, 2px); }
+            100% { transform: translate(0px, 0px); }
+        }
+
+        footer {
+            font-size: 0.7rem;
+            margin-top: 25px;
+            opacity: 0.7;
+            color: #7fbfdf;
+        }
+
+        @media (max-width: 500px) {
+            .glass-card { padding: 20px; }
+            input[type="time"] { font-size: 1.8rem; width: 170px; }
+            .light-red, .light-blue { width: 45px; height: 45px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="animated-bg">
+    <div class="grid-overlay"></div>
+    <div class="particles" id="particles"></div>
+</div>
+
+<div class="glass-card">
+    <h1>
+        ⚠️ DESPERTADOR ⚠️
+        <span style="font-size: 1.8rem;">🚨</span>
+    </h1>
+    
+    <div class="time-input-area">
+        <input type="time" id="horaAlarme" value="07:30">
+    </div>
+    
+    <div class="button-group">
+        <button id="btnDefinir">🔔 DEFINIR ALARME</button>
+        <button id="btnParar">⏹️ PARAR SIRENE</button>
+    </div>
+    
+    <!-- Sirene visual piscando -->
+    <div id="sirenContainer" class="siren-flare">
+        <div>
+            <div class="light-red"></div>
+            <div class="siren-label">🔴 EMERGÊNCIA</div>
+        </div>
+        <div>
+            <div class="light-blue"></div>
+            <div class="siren-label">🔵 SIRENE</div>
+        </div>
+    </div>
+
+    <div id="status">
+        💡 Status: Aguardando horário...
+    </div>
+    <footer>⚠️ Alarme com sirene sonora + efeito estroboscópico 🔥</footer>
+</div>
+
+<script>
+    // --- DADOS DO ALARME ---
+    let horarioAlarme = null;        // string "HH:MM"
+    let tocando = false;
+    
+    // Áudio Web Audio API (sirene mais realista com modulação)
+    let audioContext = null;
+    let osciladorPrincipal = null;
+    let osciladorSecundario = null;
+    let ganhoMaster = null;
+    let modGain = null;
+    let intervaloFrequencia = null;
+    let intervaloModulacao = null;
+    
+    // Elementos DOM
+    const horaInput = document.getElementById("horaAlarme");
+    const btnDefinir = document.getElementById("btnDefinir");
+    const btnParar = document.getElementById("btnParar");
+    const statusDiv = document.getElementById("status");
+    const sirenDiv = document.getElementById("sirenContainer");
+    const bodyEl = document.body;
+    
+    // Geração de partículas animadas no fundo
+    function criarParticulas() {
+        const container = document.getElementById("particles");
+        const particleCount = 70;
+        for (let i = 0; i < particleCount; i++) {
+            const part = document.createElement("div");
+            part.classList.add("particle");
+            const size = Math.random() * 6 + 2;
+            part.style.width = size + "px";
+            part.style.height = size + "px";
+            part.style.left = Math.random() * 100 + "%";
+            part.style.top = Math.random() * 100 + "%";
+            part.style.animationDuration = Math.random() * 12 + 4 + "s";
+            part.style.animationDelay = Math.random() * 5 + "s";
+            part.style.background = `rgba(${Math.random() * 100 + 100}, ${Math.random() * 100 + 155}, 255, ${Math.random() * 0.4 + 0.3})`;
+            container.appendChild(part);
+        }
+    }
+    criarParticulas();
+    
+    // Função utilitária para atualizar status UI
+    function atualizarStatusMensagem(msg, isAlerta = false) {
+        statusDiv.innerHTML = isAlerta ? `⚠️ ${msg} ⚠️` : `💡 ${msg}`;
+        if (isAlerta) {
+            statusDiv.style.borderLeftColor = "#ff4444";
+            statusDiv.style.background = "rgba(80,0,0,0.8)";
+        } else {
+            statusDiv.style.borderLeftColor = "#0ff";
+            statusDiv.style.background = "rgba(0, 0, 0, 0.7)";
+        }
+    }
+    
+    // PARAR SIRENE COMPLETAMENTE (áudio + animações)
+    function pararAlarmeCompleto() {
+        if (!tocando) {
+            // Caso não esteja tocando, mas garantir que tudo esteja desligado
+            if (audioContext && osciladorPrincipal) {
+                try { osciladorPrincipal.stop(); } catch(e) {}
+                try { osciladorSecundario?.stop(); } catch(e) {}
+                if (audioContext.state !== 'closed') audioContext.close().catch(e=>null);
+            }
+            audioContext = null;
+            osciladorPrincipal = null;
+            osciladorSecundario = null;
+            return;
+        }
+        
+        // Parar osciladores e contextos sonoros
+        if (intervaloFrequencia) clearInterval(intervaloFrequencia);
+        if (intervaloModulacao) clearInterval(intervaloModulacao);
+        intervaloFrequencia = null;
+        intervaloModulacao = null;
+        
+        if (osciladorPrincipal) {
+            try { osciladorPrincipal.stop(); } catch(e) {}
+            osciladorPrincipal = null;
+        }
+        if (osciladorSecundario) {
+            try { osciladorSecundario.stop(); } catch(e) {}
+            osciladorSecundario = null;
+        }
+        if (audioContext && audioContext.state !== 'closed') {
+            audioContext.close().catch(e => console.warn);
+        }
+        audioContext = null;
+        ganhoMaster = null;
+        
+        // Desativar estado de toque
+        tocando = false;
+        
+        // Remover classes visuais de sirene e vibração corporal
+        sirenDiv.classList.remove("siren-active");
+        bodyEl.classList.remove("vibrate-on");
+        
+        atualizarStatusMensagem("Alarme parado. Sirene desligada.");
+    }
+    
+    // Iniciar Sirene profissional: som alternado com efeito rising/falling + modulação estilo ambulância
+    async function tocarSirene() {
+        if (tocando) return; // já tocando, evitar duplicação
+        
+        // Parar qualquer resquício anterior para garantir
+        if (audioContext && audioContext.state !== 'closed') {
+            await audioContext.close().catch(e=>null);
+        }
+        
+        // Criar novo AudioContext (necessário para retomar após parar)
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        await audioContext.resume();
+        
+        // Nó mestre de ganho (volume)
+        ganhoMaster = audioContext.createGain();
+        ganhoMaster.gain.setValueAtTime(0.35, audioContext.currentTime); // volume equilibrado
+        ganhoMaster.connect(audioContext.destination);
+        
+        // Oscilador principal (onda dente de serra pra soar mais intenso)
+        osciladorPrincipal = audioContext.createOscillator();
+        osciladorPrincipal.type = "sawtooth";
+        osciladorPrincipal.frequency.value = 550;
+        
+        // Oscilador secundário (onda quadrada para efeito de "sirene aguda")
+        osciladorSecundario = audioContext.createOscillator();
+        osciladorSecundario.type = "square";
+        osciladorSecundario.frequency.value = 780;
+        
+        // Ganho individual para mesclar com mix sutil
+        const gainPrimario = audioContext.createGain();
+        gainPrimario.gain.value = 0.6;
+        const gainSecundario = audioContext.createGain();
+        gainSecundario.gain.value = 0.45;
+        
+        osciladorPrincipal.connect(gainPrimario);
+        osciladorSecundario.connect(gainSecundario);
+        gainPrimario.connect(ganhoMaster);
+        gainSecundario.connect(ganhoMaster);
+        
+        // Iniciar osciladores
+        osciladorPrincipal.start();
+        osciladorSecundario.start();
+        
+        // Variáveis para o efeito "sobe e desce" estilo sirene policial/ambulância
+        let freqBase  = 500;
+        let freqBase2 = 700;
+        let subindo = true;
+        
+        // Intervalo para criar efeito de subida e descida rápido (varredura)
+        intervaloFrequencia = setInterval(() => {
+            if (!tocando || !audioContext || !osciladorPrincipal) {
+                if (intervaloFrequencia) clearInterval(intervaloFrequencia);
+                return;
+            }
+            
+            // Modulação estilo sirene: alterna entre 500-950 Hz
+            if (subindo) {
+                freqBase += 45;
+                freqBase2 += 38;
+                if (freqBase >= 950) subindo = false;
+            } else {
+                freqBase -= 45;
+                freqBase2 -= 38;
+                if (freqBase <= 480) subindo = true;
+            }
+            
+            try {
+                osciladorPrincipal.frequency.setValueAtTime(freqBase, audioContext.currentTime);
+                osciladorSecundario.frequency.setValueAtTime(freqBase2, audioContext.currentTime);
+            } catch(e) {}
+        }, 65); // veloz para criar efeito de sirene realista
+        
+        // Modulação extra: variação de amplitude (efeito pulsante)
+        let amplUp = true;
+        let ampVal = 0.35;
+        intervaloModulacao = setInterval(() => {
+            if (!tocando || !ganhoMaster) return;
+            if (amplUp) {
+                ampVal += 0.04;
+                if (ampVal >= 0.68) amplUp = false;
+            } else {
+                ampVal -= 0.04;
+                if (ampVal <= 0.32) amplUp = true;
+            }
+            ganhoMaster.gain.setValueAtTime(ampVal, audioContext.currentTime);
+        }, 90);
+        
+        // Ativar animações visuais e estado global
+        tocando = true;
+        sirenDiv.classList.add("siren-active");
+        bodyEl.classList.add("vibrate-on");
+        atualizarStatusMensagem("🚨 SIRENE ATIVADA! Clique em PARAR para desligar. 🚨", true);
+    }
+    
+    // Função de verificação do relógio (chamada a cada segundo)
+    function verificarAlarme() {
+        if (tocando) return; // já está soando alarme, não precisa re-verificar enquanto toca
+        
+        if (!horarioAlarme) return;
+        
+        const agora = new Date();
+        const horas = agora.getHours().toString().padStart(2, '0');
+        const minutos = agora.getMinutes().toString().padStart(2, '0');
+        const horaAtualStr = `${horas}:${minutos}`;
+        
+        if (horaAtualStr === horarioAlarme) {
+            // Disparar sirene se ainda não estiver tocando
+            tocarSirene();
+        }
+    }
+    
+    // Definir novo alarme (reset visual caso necessário)
+    function definirAlarme() {
+        let novoHorario = horaInput.value;
+        if (!novoHorario) {
+            atualizarStatusMensagem("Por favor, selecione um horário válido!");
+            return;
+        }
+        
+        // Se estiver tocando, sugerimos parar antes de definir novo alarme
+        if (tocando) {
+            atualizarStatusMensagem("A sirene está ativa! Pressione PARAR antes de definir novo alarme.");
+            return;
+        }
+        
+        horarioAlarme = novoHorario;
+        atualizarStatusMensagem(`Alarme DEFINIDO para ${horarioAlarme}. O sistema verificará cada minuto.`);
+        
+        // Pequeno efeito sonoro de confirmação opcional? não obrigatório, mas feedback legal (beep curto)
+        try {
+            const ctxBeep = new (window.AudioContext || window.webkitAudioContext)();
+            const beepOsc = ctxBeep.createOscillator();
+            const beepGain = ctxBeep.createGain();
+            beepOsc.type = "sine";
+            beepOsc.frequency.value = 880;
+            beepGain.gain.value = 0.2;
+            beepOsc.connect(beepGain);
+            beepGain.connect(ctxBeep.destination);
+            beepOsc.start();
+            beepGain.gain.exponentialRampToValueAtTime(0.00001, ctxBeep.currentTime + 0.4);
+            beepOsc.stop(ctxBeep.currentTime + 0.4);
+            setTimeout(() => ctxBeep.close(), 500);
+        } catch(e) {}
+    }
+    
+    // Ações dos botões
+    btnDefinir.addEventListener("click", definirAlarme);
+    btnParar.addEventListener("click", () => {
+        if (tocando) {
+            pararAlarmeCompleto();
+        } else {
+            // Se não está tocando, apenas feedback
+            atualizarStatusMensagem("Nenhuma sirene ativa no momento.");
+            // Também podemos garantir que não haja resíduos
+            if (audioContext && audioContext.state !== 'closed') {
+                audioContext.close().catch(e=>null);
+            }
+            sirenDiv.classList.remove("siren-active");
+            bodyEl.classList.remove("vibrate-on");
+        }
+    });
+    
+    // Iniciar verificação periódica (a cada 0.5s para mais precisão)
+    setInterval(verificarAlarme, 500);
+    
+    // Ao carregar, definir uma mensagem de exemplo
+    window.addEventListener("load", () => {
+        // pré definir horário exemplo salvo no input, caso não exista horário definido, usar o valor do input
+        if (!horarioAlarme && horaInput.value) {
+            horarioAlarme = horaInput.value;
+            atualizarStatusMensagem(`Pronto! Alarme definido para ${horarioAlarme}. Aguardando...`);
+        } else {
+            atualizarStatusMensagem("Selecione um horário e clique em DEFINIR ALARME.");
+        }
+        
+        // garantir que o audio context seja inicializado apenas em interação do usuário? não é obrigatório mas o Chrome permite apenas por interação.
+        // Contudo, a sirene será disparada após verificação e será iniciada somente quando o comparativo bater. A função tocarSirene() pede resume.
+        // Adicional: Se o usuário nunca interagiu, o AudioContext precisa ser iniciado por clique/gesto. Mas ao tocar automaticamente, a Web Audio API requer interação.
+        // Estratégia: Quando a sirene for disparada, tentaremos audioContext.resume() e caso falhe, alerta sutil. Mas já lidamos com await.
+        // Para evitar bloqueio, adicionamos um "pré-aquecimento" com interação mínima? Mas não necessário, o alerta de início usará contexto novo e vai automaticamente se o usuário já tiver clicado em algum botão (definir ou parar) antes. 
+        // Porém para total segurança e garantir som em autodisparo, podemos adicionar uma função "silenciosa" que inicializa o áudio em branco no primeiro clique de definir/parar.
+        // Vamos implementar uma pequena gambiarra elegante: ao primeiro clique do botão definir, iniciamos um AudioContext silencioso e descartamos para "autorizar" contextos futuros. 
+        const unlockAudio = () => {
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            } else if (!audioContext) {
+                const dummyCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const silent = dummyCtx.createGain();
+                silent.gain.value = 0;
+                silent.connect(dummyCtx.destination);
+                const osc = dummyCtx.createOscillator();
+                osc.connect(silent);
+                osc.start();
+                osc.stop(0.1);
+                dummyCtx.resume().then(() => setTimeout(() => dummyCtx.close(), 200));
+            }
+        };
+        document.body.addEventListener('click', unlockAudio, { once: true });
+        btnDefinir.addEventListener('click', () => unlockAudio(), { once: true });
+        btnParar.addEventListener('click', () => unlockAudio(), { once: true });
+    });
+    
+    // Prevenir múltiplos alarmes simultâneos em caso de bisbilhotagem horária
+    window.addEventListener("beforeunload", () => {
+        if (audioContext && audioContext.state !== 'closed') {
+            audioContext.close().catch(e=>null);
+        }
+    });
+</script>
+</body>
+</html>
+```
